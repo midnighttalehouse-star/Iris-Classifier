@@ -19,7 +19,11 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # Train + evaluate; writes models/iris_model.joblib and reports/classification_report.txt
-python -m iris_classifier.train
+python -m iris_classifier.train                 # random_forest (default)
+python -m iris_classifier.train --model svm     # or: random_forest | svm | knn
+
+# Cross-validate every estimator side by side (writes nothing to disk)
+python -m iris_classifier.compare
 
 # Classify one flower: sepal_length sepal_width petal_length petal_width
 python -m iris_classifier.predict 5.1 3.5 1.4 0.2
@@ -39,13 +43,15 @@ The data → model → CLI layering is deliberate; keep the dependency direction
 - **`data.py`** owns the dataset and the train/test split. `load_dataset()` returns a
   `Dataset` dataclass bundling the split arrays with `feature_names`/`target_names`.
   It is the only module that touches `train_test_split`.
-- **`model.py`** owns the estimator and persistence. `build_model()` returns a
-  `Pipeline` (StandardScaler → RandomForest); `save_model`/`load_model` handle the
-  joblib round-trip. The scaler is kept even though RandomForest doesn't need it, so a
-  scale-sensitive estimator (SVM, KNN) can be swapped into `build_model()` with no other
-  changes.
-- **`train.py`** / **`predict.py`** are thin CLIs over the two modules above. They own
-  argument parsing and I/O (printing, writing reports), not modeling logic.
+- **`model.py`** owns the estimators and persistence. `build_model(name)` returns a
+  `Pipeline` (StandardScaler → chosen estimator); `save_model`/`load_model` handle the
+  joblib round-trip. Estimators are registered in `_estimators()` and enumerated by
+  `MODEL_NAMES` (`random_forest`, `svm`, `knn`); the shared StandardScaler is what lets
+  the scale-sensitive ones (SVM, KNN) drop in unchanged. To add a model, add one entry
+  to `_estimators()` — the CLIs, choices, and parametrized tests pick it up automatically.
+- **`train.py`** / **`predict.py`** / **`compare.py`** are thin CLIs over the two modules
+  above. They own argument parsing and I/O (printing, writing reports), not modeling
+  logic. `compare.py` cross-validates all `MODEL_NAMES` and writes nothing to disk.
 
 `RANDOM_STATE = 42` lives in `data.py` and is imported by `model.py` — it is the single
 source of reproducibility for both the split and the estimator. Change it in one place.
@@ -56,5 +62,6 @@ source of reproducibility for both the split and the estimator. Change it in one
   `RANDOM_STATE` through rather than seeding independently.
 - Generated artifacts (`models/`, `reports/`) are gitignored — treat them as
   rebuildable output, never edit by hand.
-- `tests/test_pipeline.py::test_model_trains_and_scores_well` asserts accuracy ≥ 0.9.
-  A drop below that is a real regression, not a threshold to relax.
+- `test_model_trains_and_scores_well` is parametrized over every `MODEL_NAMES` entry and
+  asserts accuracy ≥ 0.9. A drop below that is a real regression, not a threshold to relax;
+  a newly added estimator that can't clear it doesn't belong in the registry.

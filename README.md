@@ -21,7 +21,14 @@ pip install -r requirements.txt
 Train the model (writes `models/iris_model.joblib` and a report under `reports/`):
 
 ```bash
-python -m iris_classifier.train
+python -m iris_classifier.train                # random_forest (default)
+python -m iris_classifier.train --model knn    # random_forest | svm | knn
+```
+
+Compare all estimators with cross-validation (nothing written to disk):
+
+```bash
+python -m iris_classifier.compare
 ```
 
 Classify a single flower — `sepal_length sepal_width petal_length petal_width`:
@@ -45,4 +52,5 @@ pytest
 | `iris_classifier/model.py` | Build the pipeline, save/load the fitted model |
 | `iris_classifier/train.py` | CLI entry point: train, evaluate, persist |
 | `iris_classifier/predict.py` | CLI entry point: classify one flower |
+| `iris_classifier/compare.py` | CLI entry point: cross-validate all estimators |
 | `tests/` | Pipeline sanity and round-trip tests |

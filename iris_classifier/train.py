@@ -13,13 +13,25 @@ from pathlib import Path
 from sklearn.metrics import classification_report, confusion_matrix
 
 from .data import load_dataset
-from .model import DEFAULT_MODEL_PATH, build_model, save_model
+from .model import (
+    DEFAULT_MODEL,
+    DEFAULT_MODEL_PATH,
+    MODEL_NAMES,
+    build_model,
+    save_model,
+)
 
 REPORTS_DIR = Path("reports")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train the Iris classifier.")
+    parser.add_argument(
+        "--model",
+        choices=MODEL_NAMES,
+        default=DEFAULT_MODEL,
+        help="Which estimator to train.",
+    )
     parser.add_argument(
         "--model-path",
         type=Path,
@@ -36,7 +48,7 @@ def main() -> None:
 
     data = load_dataset(test_size=args.test_size)
 
-    model = build_model()
+    model = build_model(args.model)
     model.fit(data.X_train, data.y_train)
 
     y_pred = model.predict(data.X_test)
