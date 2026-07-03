@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iris-classifier"
+version = "0.1.0"
+description = "A small, reproducible scikit-learn project that classifies Iris flowers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Saddam Hussain" }]
+keywords = ["machine-learning", "scikit-learn", "classification", "iris"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "scikit-learn>=1.4",
+    "pandas>=2.0",
+    "numpy>=1.26",
+    "joblib>=1.3",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6"]
+
+[project.scripts]
+iris-train = "iris_classifier.train:main"
+iris-predict = "iris_classifier.predict:main"
+iris-compare = "iris_classifier.compare:main"
+iris-figures = "iris_classifier.figures:main"
+
+[project.urls]
+Repository = "https://github.com/midnighttalehouse-star/Iris-Classifier"
+
+[tool.setuptools.packages.find]
+include = ["iris_classifier*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pyupgrade, flake8-bugbear.
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.coverage.run]
+source = ["iris_classifier"]

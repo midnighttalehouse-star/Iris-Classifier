@@ -5,6 +5,9 @@ venv/
 env/
 *.egg-info/
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Claude Code local settings (machine-specific)
 .claude/settings.local.json

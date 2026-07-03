@@ -57,9 +57,7 @@ def main() -> None:
     model.fit(data.X_train, data.y_train)
 
     y_pred = model.predict(data.X_test)
-    report = classification_report(
-        data.y_test, y_pred, target_names=data.target_names
-    )
+    report = classification_report(data.y_test, y_pred, target_names=data.target_names)
     matrix = confusion_matrix(data.y_test, y_pred)
 
     print(report)
