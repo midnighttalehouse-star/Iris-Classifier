@@ -6,6 +6,9 @@ env/
 *.egg-info/
 .pytest_cache/
 
+# Claude Code local settings (machine-specific)
+.claude/settings.local.json
+
 # Artifacts produced by training
 models/*.joblib
 reports/*.png
