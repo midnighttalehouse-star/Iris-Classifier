@@ -55,3 +55,7 @@ pytest
 | `iris_classifier/predict.py` | CLI entry point: classify one flower |
 | `iris_classifier/compare.py` | CLI entry point: cross-validate all estimators |
 | `tests/` | Pipeline sanity and round-trip tests |
+
+## License
+
+Released under the [MIT License](LICENSE).
