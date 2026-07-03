@@ -44,6 +44,11 @@ def main() -> None:
         default=0.2,
         help="Fraction of data held out for evaluation.",
     )
+    parser.add_argument(
+        "--no-plot",
+        action="store_true",
+        help="Skip writing the confusion-matrix image.",
+    )
     args = parser.parse_args()
 
     data = load_dataset(test_size=args.test_size)
@@ -63,6 +68,15 @@ def main() -> None:
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     (REPORTS_DIR / "classification_report.txt").write_text(report, encoding="utf-8")
+
+    if not args.no_plot:
+        # Imported lazily so `--no-plot` runs never pay matplotlib's import cost.
+        from .plots import save_confusion_matrix
+
+        plot_path = save_confusion_matrix(
+            matrix, data.target_names, REPORTS_DIR / "confusion_matrix.png"
+        )
+        print(f"Saved confusion-matrix plot to {plot_path}")
 
     saved_to = save_model(model, args.model_path)
     print(f"Saved model to {saved_to}")

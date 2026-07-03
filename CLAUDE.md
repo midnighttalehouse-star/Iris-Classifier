@@ -21,6 +21,7 @@ pip install -r requirements.txt
 # Train + evaluate; writes models/iris_model.joblib and reports/classification_report.txt
 python -m iris_classifier.train                 # random_forest (default)
 python -m iris_classifier.train --model svm     # or: random_forest | svm | knn
+python -m iris_classifier.train --no-plot       # skip the confusion-matrix PNG
 
 # Cross-validate every estimator side by side (writes nothing to disk)
 python -m iris_classifier.compare
@@ -52,6 +53,9 @@ The data → model → CLI layering is deliberate; keep the dependency direction
 - **`train.py`** / **`predict.py`** / **`compare.py`** are thin CLIs over the two modules
   above. They own argument parsing and I/O (printing, writing reports), not modeling
   logic. `compare.py` cross-validates all `MODEL_NAMES` and writes nothing to disk.
+- **`plots.py`** renders evaluation figures. It forces matplotlib's Agg backend at
+  import so training stays headless; `train.py` imports it lazily so `--no-plot` runs
+  never pay the matplotlib import cost.
 
 `RANDOM_STATE = 42` lives in `data.py` and is imported by `model.py` — it is the single
 source of reproducibility for both the split and the estimator. Change it in one place.

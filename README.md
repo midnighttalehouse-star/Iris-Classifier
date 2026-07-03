@@ -18,7 +18,8 @@ pip install -r requirements.txt
 
 ## Usage
 
-Train the model (writes `models/iris_model.joblib` and a report under `reports/`):
+Train the model (writes `models/iris_model.joblib`, a text report, and a
+`reports/confusion_matrix.png` — pass `--no-plot` to skip the image):
 
 ```bash
 python -m iris_classifier.train                # random_forest (default)
